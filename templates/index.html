@@ -28,8 +28,8 @@
 
 <div class="sectiune" style="background:var(--surface-2);">
   <div class="container">
-    <h2>Trei feluri de a fi parte din poveste</h2>
-    <div class="grid cols-3">
+    <h2>Patru feluri de a fi parte din poveste</h2>
+    <div class="grid cols-4">
       <div class="card">
         <h3>Donație directă</h3>
         <p>Un transfer bancar, oricând, direct către asociație.</p>
@@ -45,9 +45,18 @@
         <p>Echipamente, mobilier sau timpul tău.</p>
         <a class="btn ghost" href="{{ url_for('contact') }}">Scrie-ne ce poți oferi</a>
       </div>
+      {% with ghost_230 = true %}{% include "_card_230.html" %}{% endwith %}
     </div>
   </div>
 </div>
+
+{% if revista %}
+<div class="sectiune">
+  <div class="container">
+    {% include "_revista.html" %}
+  </div>
+</div>
+{% endif %}
 
 <div class="sectiune">
   <div class="container">

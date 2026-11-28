@@ -46,12 +46,34 @@ def close_db(exc=None):
         db.close()
 
 
+# Revista în format PDF (versiunea web: A4 fără bleed, imagini comprimate) -- 0.3.6
+# Fișierul se înlocuiește direct în static/docs/; mărimea afișată pe buton se calculează singură.
+# Linkul de formular 230 e un link simplu spre platformă (fără scriptul lor pe site).
+REVISTA_FISIER = "docs/Asociatia-Nicolaus-Revista-2026.pdf"
+REVISTA_PAGINI = 28
+FORMULAR_230_URL = "https://formular230.ro/asociatia-nicolaus-belcesti"
+
+
+def info_revista():
+    cale = Path(app.static_folder) / REVISTA_FISIER
+    if not cale.exists():
+        return None  # fără fișier, butonul nu apare deloc (nu afișăm un link rupt)
+    mb = cale.stat().st_size / 1_000_000
+    return {
+        "fisier": REVISTA_FISIER,
+        "pagini": REVISTA_PAGINI,
+        "marime": f"{mb:.1f}".replace(".", ",") + " MB",  # format românesc: 6,3 MB
+    }
+
+
 @app.context_processor
 def inject_globals():
     return {
         "identitate": IDENTITATE,
         "app_version": config.APP_VERSION,
         "an_curent": datetime.now().year,
+        "revista": info_revista(),
+        "formular_230_url": FORMULAR_230_URL,
     }
 
 

@@ -9,7 +9,7 @@
   --ink-muted:#7A6A57;
   --accent:#C8871F;
   --accent-deep:#9C6714;
-  --accent-ink:#4A2E08;
+  --accent-ink:#3A2205;  /* 0.3.6: era #4A2E08 (contrast 4,12:1 pe butonul auriu); acum ~4,9:1, conform WCAG AA */
   --accent-soft:#F3E1BE;
   --line:#E7DCC8;
   --radius:6px;
@@ -262,3 +262,19 @@ img{max-width:100%;display:block;}
 .cronologie .ce{margin:0;max-width:none;}
 .cronologie .pauza .an{color:var(--ink-muted);}
 @media (max-width:560px){.cronologie li{flex-direction:column;gap:2px;}.cronologie .an{width:auto;}}
+
+/* ---------- revista PDF (0.3.6) ---------- */
+.revista-bloc{display:flex;gap:28px;align-items:center;background:var(--surface);border:1px solid var(--line);
+  border-radius:var(--radius);padding:24px;}
+.revista-coperta{flex:none;display:block;width:160px;border-radius:4px;overflow:hidden;
+  box-shadow:0 6px 18px rgba(61,48,37,.22);transition:transform .15s ease;}
+.revista-coperta:hover{transform:translateY(-2px) rotate(-.6deg);}
+.revista-coperta img{display:block;width:100%;height:auto;}
+.revista-text{display:flex;flex-direction:column;gap:10px;align-items:flex-start;}
+.revista-text h3{font-size:1.25rem;margin:0;}
+.revista-text p{color:var(--ink-muted);max-width:60ch;margin:0;}
+.revista-meta{font-size:.8rem;color:var(--ink-muted);}
+@media (max-width:560px){
+  .revista-bloc{flex-direction:column;align-items:flex-start;padding:20px;}
+  .revista-coperta{width:130px;}
+}

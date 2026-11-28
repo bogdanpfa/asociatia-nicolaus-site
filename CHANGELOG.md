@@ -2,6 +2,31 @@
 
 Format: [Keep a Changelog](https://keepachangelog.com/ro/), română.
 
+## [0.3.6] — 2026-11-26
+
+### Adăugat
+- **Revista 2026 în PDF, descărcabilă de pe site**: `static/docs/Asociatia-Nicolaus-Revista-2026.pdf` (versiunea web: A4 fără bleed, 28 de pagini, ~6,3 MB, imagini comprimate, linkuri clicabile pentru e-mail, site și formular230.ro, metadate titlu/autor/limbă). Generată din aceeași sursă ca PDF-ul de tipar PIM, cu paginația v11.
+- Bloc reutilizabil `templates/_revista.html` (copertă + text + buton „Descarcă revista” + „PDF · 28 de pagini · 6,3 MB”), pe **Acasă**, **Cum ajuți** (ca material pentru parteneri) și **Transparență**. Mărimea fișierului se calculează automat (`info_revista()` în `app.py`); dacă PDF-ul lipsește, blocul nu apare.
+- Miniaturi copertă: `static/img/revista-coperta-240.webp` / `-480.webp` (7 KB / 22 KB, cu `srcset`).
+- Al patrulea card „Redirecționează 3,5%” pe prima pagină (titlul devine „Patru feluri de a fi parte din poveste”, ca pe /cum-ajuti).
+- Politica de confidențialitate: secțiuni noi despre Formspree (persoană împuternicită, transfer în afara UE), GitHub Pages și formular230.ro.
+
+### Schimbat
+- Butonul „Completează Formularul 230” devine link simplu spre `https://formular230.ro/asociatia-nicolaus-belcesti` (filă nouă), în `templates/_card_230.html`, folosit pe Acasă și pe Cum ajuți. Scos scriptul `formular230.ro/share/...`: butonul vechi era un `<div>` (nefolosibil din tastatură, mort fără JavaScript), iar scriptul se încărca înainte de orice consimțământ.
+- Contrast butoane aurii: `--accent-ink` #4A2E08 → #3A2205 (4,12:1 → 4,92:1, WCAG AA) — din auditul din 26.11.2026.
+- Politica de confidențialitate: formularea „consimțământului pe care ți-l ceri să-l bifezi” corectată; „nu le transmitem către terți” înlocuit (era inexact, datele trec prin Formspree); data actualizării: noiembrie 2026.
+- Export static: generare într-un folder temporar (în afara OneDrive) și sincronizare doar a fișierelor schimbate în `docs/`, în loc de golirea completă a folderului. Rezolvă oprirea cu „Nu pot sterge fisierul … stizo-npc-srl.png (blocat de alt program?)”; un fișier vechi blocat devine avertisment, nu eroare.
+- `APP_VERSION` 0.3.5 → 0.3.6.
+
+### Corecturi în revistă (față de ediția tipărită la PIM)
+- Pagina 5: „Iulie 2018” → **„Iulie 2019”** (titlu și text), aliniat cu cronologia, coperțile și site-ul (decizia lui Bogdan, 26.11.2026).
+- Pagina 26: trimitea la „datele de contact de la pagina 19”; contactul e pe **pagina 21**.
+- Pagina 26: rând nou „Sau îl semnați online, în doi pași: formular230.ro/asociatia-nicolaus-belcesti” (link).
+
+### De făcut / în așteptare
+- Restul recomandărilor din auditul din 26.11.2026 (imagini WebP/srcset, logo/favicon, fonturi locale, Open Graph, robots/sitemap, link „Admin”, slash final) — 0.3.7.
+- De verificat în contul Formspree că acordul de prelucrare a datelor (DPA) e acceptat.
+
 ## [0.3.5] — 2026-10-11
 
 ### Schimbat

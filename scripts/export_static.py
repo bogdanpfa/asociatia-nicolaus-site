@@ -16,10 +16,12 @@ ID-ul real, dupa ce Bogdan isi face cont gratuit pe https://formspree.io si
 creeaza un formular nou (Settings -> ai un URL de forma
 https://formspree.io/f/xxxxabcd -- partea de dupa /f/ e ID-ul).
 """
+import filecmp
 import os
 import shutil
 import stat
 import sys
+import tempfile
 import time
 from pathlib import Path
 
@@ -34,7 +36,8 @@ FORMSPREE_ID = "mzeblapg"
 # propriu sa serveasca). Lasa gol ("") daca inca nu vrei sa legi domeniul.
 DOMENIU = "asociatianicolaus.ro"
 
-DIST_DIR = SITE_DIR / "docs"
+DOCS_DIR = SITE_DIR / "docs"   # folderul real, servit de GitHub Pages
+DIST_DIR = DOCS_DIR            # in main() devine un folder temporar, in afara OneDrive
 
 # rute publice simple: (ruta_flask, nume_folder_in_dist)
 # "" inseamna radacina (index.html chiar in dist/)
@@ -99,11 +102,86 @@ def curata_dist():
         print(f"Nota: {len(ramase)} folder(e) gol(e) nu au putut fi sterse (nu afecteaza publicarea).")
 
 
+def _scrie_sigur(sursa, dest, incercari=8):
+    """Scrie un fisier fara sa-l deschida pe cel vechi pentru scriere (0.3.6).
+
+    In OneDrive, open(dest, 'wb') pe un fisier existent poate da
+    "[Errno 9] Bad file descriptor" sau "Access is denied" cat timp fisierul e
+    sincronizat. Scriem intai o copie alaturi (.nou) si apoi o punem in locul celui
+    vechi cu os.replace; daca nici asa nu merge, stergem vechiul si redenumim.
+    Reincercam cateva secunde, pentru orice eroare de sistem (nu doar PermissionError)."""
+    nou = dest.with_name(dest.name + ".nou")
+    ultima = None
+    for _ in range(incercari):
+        try:
+            shutil.copyfile(sursa, nou)
+            try:
+                os.replace(nou, dest)
+            except OSError:
+                if dest.exists():
+                    os.chmod(dest, stat.S_IWRITE)
+                    os.unlink(dest)
+                os.rename(nou, dest)
+            return
+        except OSError as e:
+            ultima = e
+            time.sleep(0.8)
+    try:
+        nou.unlink()
+    except OSError:
+        pass
+    raise ultima
+
+
+def sincronizeaza(sursa, tinta):
+    """Aduce docs/ la zi fara sa-l stearga in intregime (0.3.6).
+
+    Inainte, exportul golea tot docs/ si scria totul din nou. In OneDrive, un fisier
+    nemodificat (ex. sigla unui partener) putea fi blocat de sincronizare, iar
+    exportul se oprea. Acum: copiem doar fisierele noi sau schimbate, nu atingem ce e
+    identic, iar fisierele vechi care nu mai exista in export le stergem doar daca se
+    poate -- un fisier blocat devine avertisment, nu eroare."""
+    copiate = sterse = 0
+    blocate = []
+    for f in sorted(p for p in sursa.rglob("*") if p.is_file()):
+        rel = f.relative_to(sursa)
+        dest = tinta / rel
+        if dest.exists() and filecmp.cmp(f, dest, shallow=False):
+            continue  # identic -- nu-l atingem
+        dest.parent.mkdir(parents=True, exist_ok=True)
+        try:
+            _scrie_sigur(f, dest)
+        except OSError as e:
+            raise OSError(
+                f"Nu pot scrie {dest}\n   Motiv: {e}\n"
+                "   Probabil OneDrive tine fisierul ocupat. Asteapta sa termine sincronizarea\n"
+                "   (iconita din bara de jos) si reincearca. Ajuta mult: click dreapta pe folderul\n"
+                "   site-ului -> 'Pastreaza intotdeauna pe acest dispozitiv'.") from e
+        copiate += 1
+    for d in sorted((p for p in tinta.rglob("*") if p.is_file()), reverse=True):
+        if not (sursa / d.relative_to(tinta)).exists():
+            if _incearca(os.unlink, d):
+                sterse += 1
+            else:
+                blocate.append(d)
+    for d in sorted((p for p in tinta.rglob("*") if p.is_dir()), key=lambda c: len(c.parts), reverse=True):
+        try:
+            d.rmdir()  # reuseste doar daca folderul e gol
+        except OSError:
+            pass
+    print(f"OK  docs/ sincronizat: {copiate} fisier(e) noi/schimbate, {sterse} sters(e)")
+    for b in blocate:
+        print(f"Nota: nu am putut sterge fisierul vechi {b} -- sterge-l manual daca nu mai e nevoie de el.")
+
+
 def main():
     import app as appmod  # importa aplicatia Flask reala, cu toate rutele si contextul ei
 
-    curata_dist()
-    DIST_DIR.mkdir(parents=True, exist_ok=True)
+    # 0.3.6: generam intai intr-un folder temporar (in %TEMP%, in afara OneDrive),
+    # apoi sincronizam cu docs/ -- vezi sincronizeaza()
+    global DIST_DIR
+    temporar = Path(tempfile.mkdtemp(prefix="nicolaus_export_"))
+    DIST_DIR = temporar
 
     client = appmod.app.test_client()
 
@@ -160,9 +238,14 @@ def main():
         print("\n‼️  Rute care NU s-au exportat corect:")
         for ruta, cod in esuate:
             print(f"   {ruta} -> HTTP {cod}")
+        shutil.rmtree(temporar, ignore_errors=True)
         sys.exit(1)
 
-    print(f"\nGata. Fisierele sunt in {DIST_DIR}")
+    DOCS_DIR.mkdir(parents=True, exist_ok=True)
+    sincronizeaza(temporar, DOCS_DIR)
+    shutil.rmtree(temporar, ignore_errors=True)
+
+    print(f"\nGata. Fisierele sunt in {DOCS_DIR}")
     print("Urmatorul pas: git add . && git commit -m \"...\" && git push")
 
 

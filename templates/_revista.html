@@ -1,0 +1,20 @@
+{# Blocul „Revista 2026”: copertă + text + buton de descărcare. Inclus pe Acasă, Cum ajuți, Transparență.
+   Apare doar dacă fișierul PDF există în static/docs/ (vezi info_revista() în app.py). #}
+{% if revista %}
+<div class="revista-bloc">
+  <a class="revista-coperta" href="{{ url_for('static', filename=revista.fisier) }}?v={{ app_version }}" download tabindex="-1" aria-hidden="true">
+    <img src="{{ url_for('static', filename='img/revista-coperta-240.webp') }}"
+         srcset="{{ url_for('static', filename='img/revista-coperta-240.webp') }} 240w, {{ url_for('static', filename='img/revista-coperta-480.webp') }} 480w"
+         sizes="160px" width="240" height="340" alt="" loading="lazy">
+  </a>
+  <div class="revista-text">
+    <h3>{{ titlu_revista | default('Revista Asociației Nicolaus — 2026') }}</h3>
+    <p>{{ text_revista | default('Povestea așezământului, stadiul lucrărilor, bugetul de finalizare și felurile în care puteți fi parte — totul într-o revistă de 28 de pagini, gata de citit pe ecran sau de tipărit pe A4.') }}</p>
+    <a class="btn" href="{{ url_for('static', filename=revista.fisier) }}?v={{ app_version }}" download>
+      <svg aria-hidden="true" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12"/><path d="m7 10 5 5 5-5"/><path d="M5 21h14"/></svg>
+      Descarcă revista
+    </a>
+    <span class="revista-meta">PDF · {{ revista.pagini }} de pagini · {{ revista.marime }}</span>
+  </div>
+</div>
+{% endif %}

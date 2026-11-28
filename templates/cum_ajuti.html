@@ -27,13 +27,16 @@
       <p>Echipamente de bucătărie, mobilier, materiale de construcție sau timpul tău.</p>
       <a class="btn ghost" href="{{ url_for('contact') }}">Scrie-ne ce poți oferi</a>
     </div>
-    <div class="card">
-      <h3>Redirecționează 3,5%</h3>
-      <p>Din impozitul pe venit, fără niciun cost pentru tine — Formularul 230, online, în doi pași.</p>
-      <div class="f230ro-lansare btn" style="align-self:flex-start;cursor:pointer;">Completează Formularul 230</div>
-    </div>
+    {% include "_card_230.html" %}
   </div>
 </div>
+{% if revista %}
+<div class="sectiune">
+  <div class="container">
+    {% with titlu_revista = "Materialul pentru parteneri: Revista 2026", text_revista = "Tot ce are nevoie un departament CSR pentru o decizie: povestea proiectului, ce s-a construit, bugetul de finalizare pe capitole, pachetele de parteneriat și documentele pe care vi le punem la dispoziție. 28 de pagini, gata de trimis mai departe sau de tipărit pe A4." %}{% include "_revista.html" %}{% endwith %}
+  </div>
+</div>
+{% endif %}
 <div class="sectiune">
   <div class="container">
     <h2>Transparență</h2>
@@ -42,5 +45,4 @@
 </div>
 {% endblock %}
 {% block script_extra %}
-<script src="https://formular230.ro/share/3f3097e15c9"></script>
 {% endblock %}
